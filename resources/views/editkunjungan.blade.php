@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Kunjungan</title>
+    <link rel="stylesheet" href="{{ asset('css/mantap.css') }}">
+</head>
+<body>
+    @include('navbar')
+    <div class="form-page">
+        <a href="{{ route('kunjungan.index') }}">Kembali ke daftar kunjungan</a>
+
+        <h1>Edit Kunjungan</h1>
+
+        <form action="{{ route('kunjungan.update', $kunjungan->id) }}" method="POST">
+            @csrf
+            @method('PUT')
+
+            <label for="siswa_id">Nama Siswa</label>
+            <select id="siswa_id" name="siswa_id">
+                <option value="">Pilih Siswa</option>
+                @foreach ($siswas as $siswa)
+                    <option value="{{ $siswa->id }}" {{ (string) old('siswa_id', $kunjungan->siswa_id) === (string) $siswa->id ? 'selected' : '' }}>{{ $siswa->nama }}</option>
+                @endforeach
+            </select>
+
+            <label for="obat_id">Nama Obat</label>
+            <select id="obat_id" name="obat_id">
+                <option value="">Pilih Obat</option>
+                @foreach ($obats as $obat)
+                    <option value="{{ $obat->id }}" {{ (string) old('obat_id', $kunjungan->obat_id) === (string) $obat->id ? 'selected' : '' }} {{ $obat->jumlah_stok < 1 && $obat->id !== $kunjungan->obat_id ? 'disabled' : '' }}>
+                        {{ $obat->nama_obat }} (Stok: {{ $obat->jumlah_stok + ($obat->id === $kunjungan->obat_id ? $kunjungan->jumlah_obat : 0) }})
+                    </option>
+                @endforeach
+            </select>
+
+            @error('obat_id')
+                <p class="error-message">{{ $message }}</p>
+            @enderror
+
+            <label for="tanggal_kunjungan">Tanggal Kunjungan</label>
+            <input id="tanggal_kunjungan" type="date" name="tanggal_kunjungan" value="{{ $kunjungan->tanggal_kunjungan }}" required>
+
+            <label for="keluhan">Keluhan</label>
+            <textarea id="keluhan" name="keluhan">{{ $kunjungan->keluhan }}</textarea>
+
+            <label for="jumlah_obat">Jumlah Obat</label>
+            <input id="jumlah_obat" type="number" name="jumlah_obat" value="{{ old('jumlah_obat', $kunjungan->jumlah_obat) }}" min="1" required>
+            @error('jumlah_obat')
+                <p class="error-message">{{ $message }}</p>
+            @enderror
+
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+</body>
+</html>
